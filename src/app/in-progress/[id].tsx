@@ -2,7 +2,8 @@ import { List } from '@/components/List'
 import { PageHeader } from '@/components/PageHeader'
 import { Progress } from '@/components/Progress'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { Alert, View } from 'react-native'
+import { Alert, StatusBar, View } from 'react-native'
+import { useTransactionDatabase } from '@/database/useTransactionsDatabase'
 import { Transaction, TransactionProps } from '@/components/Transaction'
 import { TransactionTypes } from '@/utils/TransactionTypes'
 import { Button } from '@/components/Button'
@@ -10,7 +11,7 @@ import { Loading } from '@/components/Loading'
 import { useCallback, useState } from 'react'
 import { useTargetDatabase } from '@/database/useTargetDatabase'
 import { numberToCurrency } from '@/utils/numberToCurrency'
-import { useTransactionDatabase } from '@/database/useTransactionsDatabase'
+import dayjs from 'dayjs'
 
 export default function InProgress() {
   const [transactions, setTransactions] = useState<TransactionProps[]>()
@@ -23,7 +24,7 @@ export default function InProgress() {
   })
   
   const params = useLocalSearchParams<{ id: string }>()
-
+  const transactionsDatabase = useTransactionDatabase()
   const targetDatabase = useTargetDatabase()
 
   async function fetchTargetDetails() {
@@ -40,8 +41,6 @@ export default function InProgress() {
       console.log(error)
     }
   }
-
-  const transactionsDatabase = useTransactionDatabase()
   
   async function fetchTransactions() {
       try {
@@ -53,7 +52,7 @@ export default function InProgress() {
         response.map((item) => ({
           id: String(item.id),
           value: numberToCurrency(item.amount),
-          date: String(item.created_at),
+          date: dayjs(item.created_at).format('DD/MM/YYYY [às] HH:mm'),
           description: item.observation,
           type:
             item.amount < 0 ? TransactionTypes.Output : TransactionTypes.Input,
@@ -73,6 +72,24 @@ export default function InProgress() {
     setIsFetching(false)
   }
 
+  function handleTransactionRemove(id: string) {
+    Alert.alert('Remover', 'Deseja realmente remover?', [
+      { text: 'Não', style: 'cancel' },
+      { text: 'Sim', onPress: () => transactionRemove(id) },
+    ])
+  }
+
+  async function transactionRemove(id: string) {
+    try {
+      await transactionsDatabase.remove(Number(id))
+      fetchData()
+      Alert.alert('Transação', 'Transação removida com sucesso!')
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível remover a transação.')
+      console.log(error)
+    }
+  }
+
   useFocusEffect(
     useCallback(() => {
       fetchData()
@@ -85,6 +102,7 @@ export default function InProgress() {
 
   return (
     <View style={{ flex: 1, padding: 24, gap: 32 }}>
+      <StatusBar barStyle="dark-content" />
       <PageHeader
         title={details.name}
         rightButton={{
@@ -98,7 +116,10 @@ export default function InProgress() {
         title="Transações"
         data={transactions}
         renderItem={({ item }) => (
-          <Transaction data={item} onRemove={() => {}} />
+          <Transaction
+            data={item}
+            onRemove={() => handleTransactionRemove(item.id)}
+          />
         )}
         emptyMessage="Nenhuma transação. Toque em nova transação para guardar seu primeiro dinheiro aqui."
       />
