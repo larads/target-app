@@ -1,5 +1,12 @@
 {
     "extends": [
         "@arthurrios/biome-config/react"
-    ]
+    ],
+   "linter": {
+    "rules": {
+      "style": {
+        "useTemplate": "off"
+      }
+    }
+  }
 }
