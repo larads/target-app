@@ -2,6 +2,23 @@
   "expo": {
     "name": "app-target",
     "slug": "app-target",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "scheme": "app-target",
+    "android": {
+      "package": "com.larads.apptarget",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3D44CD"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.arthurrios.target",
+      "icon": "./assets/ios-icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ]
   }
 }
